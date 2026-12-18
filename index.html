@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHealth: see every Git repo's loose ends in one report</title>
+<meta name="description" content="GitHealth scans every Git repo in a folder and reports uncommitted work, stale branches, large files and disk use, with an A-F grade per repo. Local only, no account, no network calls.">
+<meta property="og:title" content="GitHealth: see every Git repo's loose ends in one report">
+<meta property="og:description" content="One command. Every repo graded A-F. Runs locally, never touches the network.">
+<meta property="og:type" content="website">
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--line:#27314a;--text:#e8ecf5;--mute:#9aa6bf;--accent:#5eead4;--accent2:#818cf8;--warn:#fbbf24;--ok:#4ade80;--bad:#f87171}
+  @media (prefers-color-scheme: light){:root{--bg:#f7f8fb;--panel:#fff;--line:#dfe4ee;--text:#151b2c;--mute:#586380;--accent:#0f766e;--accent2:#4f46e5;--warn:#b45309;--ok:#15803d;--bad:#b91c1c}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+  .brand{font-weight:800;letter-spacing:-.02em;font-size:1.15rem}
+  .brand span{color:var(--accent)}
+  .btn{display:inline-block;background:var(--accent);color:#04201c;font-weight:700;padding:13px 22px;border-radius:10px;text-decoration:none;border:0;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn:focus-visible,a:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+  .hero{padding:48px 0 32px;text-align:left}
+  h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:1.15rem;color:var(--mute);max-width:640px;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .price{color:var(--mute);font-size:.95rem}
+  .price strong{color:var(--text);font-size:1.25rem}
+  .term{background:#0b0f19;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font:14px/1.55 ui-monospace,Consolas,monospace;color:#cfe3ff;overflow-x:auto;margin:36px 0 0}
+  .term .p{color:#5eead4}.term .a{color:#4ade80}.term .b{color:#fbbf24}.term .m{color:#8190ad}
+  section{padding:42px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.6rem;letter-spacing:-.02em;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:1.05rem}
+  .card p{margin:0;color:var(--mute);font-size:.97rem}
+  table{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--mute);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  .g{font-weight:800}.gA{color:var(--ok)}.gB{color:var(--warn)}
+  .note{color:var(--mute);font-size:.88rem;margin-top:10px}
+  ul.clean{padding-left:20px;color:var(--mute)} ul.clean li{margin:6px 0} ul.clean strong{color:var(--text)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--mute);margin:10px 0 0}
+  .buy{background:linear-gradient(135deg,rgba(94,234,212,.12),rgba(129,140,248,.12));border:1px solid var(--line);border-radius:16px;padding:32px;text-align:center}
+  .buy .big{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}
+  footer{padding:30px 0 50px;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <div class="brand">Git<span>Health</span></div>
+    <a class="btn ghost" href="#buy">Get it</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Which of your Git repos have <em>loose ends</em>? Find out in one command.</h1>
+      <p class="lead">GitHealth scans every repository under a folder and writes one report: uncommitted and staged changes, untracked files, stale branches, oversized files and disk use. Each repo gets an A to F grade. It runs on your machine and makes no network calls.</p>
+      <div class="cta">
+        <a class="btn" href="#buy" data-buy>Get GitHealth &mdash; $12 once</a>
+        <span class="price">One-time purchase. No account, no subscription.</span>
+      </div>
+
+<pre class="term" aria-label="Example terminal output"><span class="p">PS C:\Code&gt;</span> githealth
+Scanned 4 repo(s) under C:\Code
+  api-service:    grade <span class="a">A</span> (92.0) staged=0 modified=1 untracked=2 large=0 stale=0
+  client-website: grade <span class="a">A</span> (100.0) staged=0 modified=0 untracked=0 large=0 stale=0
+  mobile-app:     grade <span class="b">B</span> (85.0) staged=0 modified=1 untracked=1 large=1 stale=1
+  notes-scripts:  grade <span class="b">B</span> (84.0) staged=1 modified=1 untracked=4 large=0 stale=0
+<span class="m">Markdown report: C:\Code\githealth-reports\health_report.md
+JSON report:     C:\Code\githealth-reports\health_report.json</span></pre>
+      <p class="note">Output from a demo folder of four small repos, run with the build you download (columns aligned and paths shortened for display).</p>
+    </div>
+
+    <section>
+      <h2>Who it's for</h2>
+      <p style="color:var(--mute);max-width:700px;margin-top:0">Freelancers, consultants and small teams who keep a dozen or more repos on one laptop, and want a quick answer to &ldquo;what did I leave half-done, and where?&rdquo; before a client call, a laptop migration or a Friday cleanup.</p>
+      <div class="grid" style="margin-top:20px">
+        <div class="card"><h3>Uncommitted work</h3><p>Staged, modified and untracked files per repo, so nothing is left on one machine only.</p></div>
+        <div class="card"><h3>Stale branches</h3><p>Branches whose last commit is older than your threshold (30 days by default).</p></div>
+        <div class="card"><h3>Large files</h3><p>Flags big files sitting in working trees (10 MB by default) before they bloat a repo or a backup.</p></div>
+        <div class="card"><h3>A to F grades</h3><p>A 0&ndash;100 score per repo, sorted into one summary table you can scan in seconds.</p></div>
+        <div class="card"><h3>Cleanup commands</h3><p>Ready-to-review <code>git restore</code> / <code>git branch -d</code> / <code>Remove-Item</code> lines. Nothing is run for you.</p></div>
+        <div class="card"><h3>Markdown + JSON</h3><p>Human-readable report for you, machine-readable file for your own scripts.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>What the report looks like</h2>
+      <table>
+        <thead><tr><th>Repo</th><th>Grade</th><th>Score</th><th>Staged</th><th>Modified</th><th>Untracked</th><th>Large</th><th>Stale</th></tr></thead>
+        <tbody>
+          <tr><td>api-service</td><td class="g gA">A</td><td>92.0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr>
+          <tr><td>client-website</td><td class="g gA">A</td><td>100.0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>mobile-app</td><td class="g gB">B</td><td>85.0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>notes-scripts</td><td class="g gB">B</td><td>84.0</td><td>1</td><td>1</td><td>4</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Each repo also gets its own section listing the exact files, the stale branches and the cleanup commands.</p>
+    </section>
+
+    <section>
+      <h2>Private by design</h2>
+      <ul class="clean">
+        <li><strong>No network calls in the core scan.</strong> Your repo names, paths and file lists never leave your machine.</li>
+        <li><strong>Zero dependencies.</strong> Pure Python standard library plus the <code>git</code> you already have.</li>
+        <li><strong>Never changes your work.</strong> It only runs <code>git status</code> and branch queries: no commits, no file edits, no deletions. The cleanup commands are printed for you to review, never executed.</li>
+        <li><strong>Optional AI summaries, off by default.</strong> If you add your own Groq or OpenRouter key and pass <code>--llm</code>, short per-repo summaries are requested. Without a key nothing is sent.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Install in two minutes</h2>
+      <ol style="color:var(--mute)">
+        <li>Download and unzip your purchase.</li>
+        <li>Run <code>pip install githealth-0.1.0-py3-none-any.whl</code></li>
+        <li>In any folder that contains your repos, run <code>githealth</code>.</li>
+      </ol>
+      <p class="note">Needs Python 3.10 or newer and Git on your PATH. Tested on Windows 10 with Python 3.12 and Git 2.52. It's plain Python and should work elsewhere, but macOS and Linux are untested, and the printed cleanup commands use PowerShell syntax.</p>
+    </section>
+
+    <section id="buy">
+      <div class="buy">
+        <div class="big">$12</div>
+        <p style="color:var(--mute);margin:6px 0 22px">One-time purchase &middot; instant download &middot; free updates for 0.1.x</p>
+        <a class="btn" href="https://biryaniquest.gumroad.com/l/meekgk" data-buy>Buy GitHealth</a>
+        <p class="note" style="margin-top:18px">Sold as-is. Support is by email only, with replies within 7 days; no custom work or phone calls. Not happy within 14 days? Reply to your receipt for a refund.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <details><summary>Does it change or delete anything in my repos?</summary><p>No. It only runs <code>git status</code> and branch queries, so your files, branches and commits stay untouched. Cleanup commands appear in the report as text for you to review and run yourself.</p></details>
+      <details><summary>Does it need an account or internet?</summary><p>No. The core scan works fully offline. Internet is only used if you opt in to AI summaries with your own API key.</p></details>
+      <details><summary>How is the grade calculated?</summary><p>Each repo starts at 100 and loses points for staged and modified files, untracked files, large files and stale branches. The exact breakdown is listed per repo in the report.</p></details>
+      <details><summary>Is there a subscription?</summary><p>No. You pay once.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <div>GitHealth 0.1.0 &middot; Questions: <a href="mailto:biryanicraving6@gmail.com">biryanicraving6@gmail.com</a></div>
+  </footer>
+</div>
+</body>
+</html>
